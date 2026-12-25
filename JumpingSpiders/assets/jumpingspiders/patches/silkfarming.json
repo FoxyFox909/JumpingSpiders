@@ -1,0 +1,32 @@
+[
+	// Optional compatibility with the mod "Silk Farming" (mod id silkfarming): while it is loaded, silk hammocks and dead
+	// adult spiders give its raw silk ("Silk filament") instead of flax twine. Without it nothing here is applied.
+	//
+	// This is a JSON patch: at world start, before the game reads our block and entity files, it makes the listed
+	// changes to them in memory. "dependsOn" skips an entry when that mod is not loaded (not installed, disabled, or
+	// failed to load). "side" is "server" because only the server reads block and entity files.
+	//
+	// "path" leads to the entry to replace; the number at its end is a position in the drops list, counted from 0.
+	// If the drops lists in those two files change, change the paths here too. A path that leads nowhere gives an error
+	// in the server log, but one that leads to the wrong entry replaces that one without a word.
+	//
+	// The quantities are placeholders to tune, copied from the flax twine they replace. avg 5, var 1 means 4 to 6.
+	{
+		// Quantity: filaments per broken hammock.
+		op: "replace",
+		file: "jumpingspiders:blocktypes/silkhammock.json",
+		path: "/drops/0",
+		value: { type: "item", code: "silkfarming:silk-filament-domesticated", quantity: { avg: 5, var: 1 } },
+		dependsOn: [ { modid: "silkfarming" } ],
+		side: "server"
+	},
+	{
+		// Quantity: filaments per harvested adult spider. The meat (position 0) stays.
+		op: "replace",
+		file: "jumpingspiders:entities/land/jumpingspider-adult.json",
+		path: "/behaviorConfigs/harvestable/drops/1",
+		value: { type: "item", code: "silkfarming:silk-filament-domesticated", quantity: { avg: 1, var: 0 } },
+		dependsOn: [ { modid: "silkfarming" } ],
+		side: "server"
+	}
+]

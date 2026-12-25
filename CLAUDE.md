@@ -9,7 +9,8 @@ pre-release **1.23.0-pre.2**. It adds:
 
 - the **Jumping Spider**, a passive predator that hunts with planned parabolic jumps, flees from players until
   bred in captivity, sleeps and naps in hammocks, and builds them;
-- the **Silk Hammock** block, which spiders sleep in and players harvest for flax twine.
+- the **Silk Hammock** block, which spiders sleep in and players harvest for flax twine (silk
+  filament when the optional mod Silk Farming is loaded).
 
 The author is Aurora_Luciri. The mod was written on 1.22.7 and moved to 1.23 in November 2026; the author chose
 1.23 only, so do not add code or build steps to keep 1.22.7 working (README "Game version 1.23" has what was
@@ -124,6 +125,8 @@ cd "$VINTAGE_STORY" && (sleep 70; echo "/stop") | timeout 170 dotnet Vintagestor
   the console; vanilla `/entity spawn` does not.
 - Expect no errors or warnings from the mod. "Server overloaded" warnings during world generation are normal.
 - Two servers at once need different `--port` values and data folders.
+- Give `--addModPath` only once: the 1.23.0-pre.2 server crashes at start when it is given twice. Put extra mods in
+  `$DATA/Mods/` instead.
 - The official sources are at github.com/anegostudios (`vsapi`, `vsessentialsmod`, `vssurvivalmod`); check
   them out and read them instead of guessing API behaviour. In November 2026 their `master` was 1.23.0-pre.1
   (the 1.22.7 tag is useful for comparing); the sources of newer pre-release builds are not published, so decompile the install's
@@ -177,6 +180,9 @@ blending, interpolation between server ticks, and anything that needs a real `IP
 9. **Wild spawning** is done by mod code, not JSON spawn conditions or world generation, in "spider chunks" (a
    fixed share of chunk columns chosen from the world seed).
 10. **Enclosures** are meant to need tall fences or a roof.
+11. **Silk Farming** (mod id `silkfarming`) is supported when present and never required: its raw silk replaces the
+    flax twine from hammocks and dead spiders, through `patches/silkfarming.json` and no C#. The filament counts
+    there are placeholders copied from the twine. Do not add it to `modinfo.json`'s dependencies.
 
 ## Engine facts that cost time
 
@@ -209,6 +215,21 @@ blending, interpolation between server ticks, and anything that needs a real `IP
 
 - In `*ByType` maps the first matching key wins, and `*-north` also matches `silkhammock-up-north`. Put specific
   keys first.
+- `behaviorConfigs` in an entity JSON holds settings by behavior code; the game merges them into the entry with that
+  code in the client and server `behaviors` lists. A patch can address them by name instead of by position. Set
+  a list in one of the two places only: the merge appends one list to the other.
+- Patch files (`patches/*.json`) accept comments. `dependsOn: [ { modid } ]` is met only by a mod that really loaded:
+  one that is missing, disabled or failed to load skips the entry, with no more than a line in `server-debug.log` and
+  the "unmet conditions on N patches" count in the "JsonPatch Loader" line of `server-main.log`. Paths have no
+  search, only names and list positions, and a path or file that does not exist is an `[Error]` in the server log.
+  A drop whose item code does not exist gives only a warning on a block (it drops nothing), but in `harvestable` it
+  throws a null reference when a player harvests.
+  Give patches to block and entity files `side: "server"`; the client does not load those files.
+- `patches/silkfarming.json` replaces the twine at `/drops/0` of the hammock and at
+  `/behaviorConfigs/harvestable/drops/1` of the adult. When you change either list, change the path as well.
+- Silk Farming 1.0.0 (for 1.22.7) does not load on 1.23.0-pre.2 (`GetAttachedShape` in `ItemSilkBackpack` has no
+  implementation), so the patch is tested with a stand-in: a content mod in `$DATA/Mods/` with the mod id
+  `silkfarming` and one item, `silk-filament`, with the variant `domesticated`.
 - Do not rename existing block or entity codes: placed hammocks and living spiders in saved worlds use them.
   `silkhammock-up` and `silkhammock-down` mean "opens west" for that reason.
 - A changed default in `JumpingSpidersConfig.cs` does not reach players who already have
@@ -258,5 +279,6 @@ diff. Keep it that way: extend `vsmc_writer.py` when the editor starts writing s
 ## Not done
 
 - No one has reviewed the mod's behaviour in the game client end to end; `README.md` has the checklist.
+- Silk Farming compatibility has been tested only with a stand-in mod, never with the real one.
 - PetAI integration. On 1.23 the mod has run only on a headless 1.23.0-pre.2 server; nothing has been checked
   in a 1.23 client.

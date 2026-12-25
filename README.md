@@ -8,6 +8,9 @@ Both adult sexes share the real adult model, with walk, run and jump animations,
 are still being painted; the female draws her pedipalps thinner. The spiderling's model and texture are
 placeholders (a box with a vanilla hare texture). See [Assets to make](#assets-to-make).
 
+With the mod Silk Farming installed, hammocks and spiders give its raw silk instead of flax twine; see
+[Other mods](#other-mods).
+
 ## Build and run
 
 Set the `VINTAGE_STORY` environment variable to the install folder of a 1.23 game (the folder holding
@@ -90,6 +93,8 @@ Per-task knobs are in the entity JSON (`assets/jumpingspiders/entities/land/jump
 | How one build attempt is spread over ticks, and how long building takes | `pickTriesPerTick`, `maxPlanSearches`, `clingChecksPerTick`, `approachTimeoutMs`, `buildTimeMs` on the `jumpingspiders.buildhammock` task | 40 cells, 2 planner searches, 4 jump tests, 20 s, 1.5 s |
 | The last bit onto the building spot | `sidleSpeed`, `maxSidleDistance`, `maxCrawlDistance` on the `jumpingspiders.buildhammock` task | 1.5 blocks per second, sidles up to 0.8 blocks, crawls up to 1 block |
 | Flax twine from a broken hammock | `drops` in `blocktypes/silkhammock.json` | 4 to 6 |
+| Meat and flax twine from a harvested adult spider | `behaviorConfigs`, `harvestable`, `drops` in the adult JSON | 0 to 2 bushmeat (usually 1), 1 flax twine |
+| Silk filament instead of the twine, with Silk Farming | `quantity` of the two entries in `patches/silkfarming.json` | the same: 4 to 6 from a hammock, 1 from a spider (placeholders) |
 | How strongly wild hammock sites on trunks favour height | `WildHammockHeightBias` | 2 |
 | Share of chunks that are spider chunks | `SpiderChunkFraction` | 0.04 |
 | Chance a wild spider comes with a hammock | `WildHammockChance` | 0.75 |
@@ -173,6 +178,9 @@ Use creative mode, `/time set` to move between day and night, and `/jspider info
     ceiling and one on the floor from each of the four sides: check that each opens where it should, and that
     its outline (what the cursor highlights) matches the model. Break the block holding it: the hammock breaks too.
 14. Break hammocks by hand and with shears: 4 to 6 flax twine each time, and shears are about five times faster.
+    Then, once there is a Silk Farming that loads on 1.23 (see [Other mods](#other-mods)): with it installed, break
+    a hammock and harvest a dead adult spider, and both give silk filament instead of flax twine. Without it, both
+    give flax twine.
 
 **Taming and breeding**
 15. Release a trapped male and female into a pen with farm-born chickens or hares (generation 1 or more).
@@ -264,6 +272,29 @@ Please also keep an eye on server performance with many spiders, and on spiders 
 - Spiders take no fall damage.
 - A dead spider disappears once it has been harvested, or after 4 in-game days (2 for a spiderling). It leaves no
   bone pile behind.
+
+## Other mods
+
+**[Silk Farming](https://mods.vintagestory.at/silkfarming)** (mod id `silkfarming`) is optional. While it is loaded,
+its raw silk, the item "Silk filament" (`silkfarming:silk-filament-domesticated`), replaces the flax twine:
+
+| Source | Without Silk Farming | With Silk Farming |
+|---|---|---|
+| A broken hammock | 4 to 6 flax twine | 4 to 6 silk filament |
+| A harvested adult spider | 1 flax twine, and meat | 1 silk filament, and the same meat |
+
+Spiderlings drop nothing either way. The change is a JSON patch, `assets/jumpingspiders/patches/silkfarming.json`,
+which the game skips when Silk Farming is not loaded. The filament counts are in that file. They are placeholders
+copied from the twine: in Silk Farming, 10 filaments make one thread and a cocoon gives 1 or 2. The patch finds the
+twine by its position in the two `drops` lists, so when you add, remove or reorder drops there, check the patch too.
+
+**Not tried with the real mod yet.** Silk Farming 1.0.0 is made for game version 1.22.7 and does not load on
+1.23.0-pre.2 ("Method 'GetAttachedShape' in type 'SilkFarming.ItemSilkBackpack' ... does not have an
+implementation"). The game then ignores that mod, and hammocks and spiders keep giving flax twine. The patch was
+checked on a headless server with a stand-in mod that has the same mod id and item code. It still has to be tried
+with a release of Silk Farming for 1.23. If that release renames the item, the code in the patch must follow:
+until then hammocks would drop nothing, and harvesting a spider would fail with an error. The server log warns
+about it at world start ("Failed resolving a blocks item drop").
 
 ## Assets to make
 
@@ -378,4 +409,6 @@ pedipalps on screen, sounds, the info text), and anything that needs a real play
 ## Not in this version
 
 - PetAI integration.
+- A check of the Silk Farming compatibility with the real mod, which has no release that loads on 1.23 yet (see
+  [Other mods](#other-mods)).
 - A check of the mod in a 1.23 game client: on 1.23 it has only been run on a headless 1.23.0-pre.2 server.
