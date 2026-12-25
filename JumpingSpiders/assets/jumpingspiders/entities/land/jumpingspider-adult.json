@@ -28,6 +28,18 @@
 	fallDamageMultiplier: 0,
 	// The jump model was measured with default physics: do not add attributes.physics here.
 	drops: [],
+	// Settings for behaviors, by behavior code. The game adds them to the entry with that code in the behaviors lists
+	// below (vanilla animals do the same). Only the drops are here, so that a patch can find them by name.
+	behaviorConfigs: {
+		harvestable: {
+			// What a player gets from harvesting a dead spider with a knife. With the mod Silk Farming,
+			// patches/silkfarming.json replaces the twine by its position in this list (1): keep the two in step.
+			drops: [
+				{ type: "item", code: "game:bushmeat-raw", quantity: { avg: 1, var: 0.5 } },
+				{ type: "item", code: "game:flaxtwine", quantity: { avg: 1, var: 0 } }
+			]
+		}
+	},
 	attributes: {
 		// Carcasses of what the spider kills keep only this fraction of their meat (vanilla default for predators: 0.4).
 		deathByMultiplier: 0.2,
@@ -132,13 +144,8 @@
 			// with one (vanilla animals use "carcass-tiny" and the like) a bone pile block would be left behind.
 			{ code: "deaddecay", hoursToDecay: 96 },
 			{ code: "floatupwhenstuck", onlyWhenDead: true },
-			{
-				code: "harvestable",
-				drops: [
-					{ type: "item", code: "game:bushmeat-raw", quantity: { avg: 1, var: 0.5 } },
-					{ type: "item", code: "game:flaxtwine", quantity: { avg: 1, var: 0 } }
-				]
-			},
+			// Its drops are in behaviorConfigs, above.
+			{ code: "harvestable" },
 			{ code: "breathe" },
 			{
 				// Vanilla breeding, females only. A female gets pregnant when her breeding saturation reaches

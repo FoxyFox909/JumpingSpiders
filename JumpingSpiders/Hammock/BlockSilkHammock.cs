@@ -28,7 +28,8 @@ namespace JumpingSpiders;
 ///   it opens towards the player if that side is free, see HammockOpening).
 /// - OnNeighbourBlockChange when a block next to it changes (breaks the hammock when its support is gone).
 /// - OnGettingBroken on the client while a player is breaking it (shears break it faster).
-/// Drops (4 to 6 flax twine) come from the "drops" list in the JSON.
+/// Drops (4 to 6 flax twine, or silk filament with the mod Silk Farming) come from the "drops" list in the JSON and
+/// patches/silkfarming.json.
 ///
 /// Where a spider stands: on the collision box from the JSON (GetFloorTop). Where it sleeps: at
 /// GetSleepFeetHeight, the "sleepFeetHeight" attribute. For walls and the floor the two are the same. For the ceiling
@@ -341,8 +342,8 @@ public class BlockSilkHammock : Block
     }
 
     /// <summary>
-    /// A neighbour changed. If it was our support and it is gone, the hammock breaks with no player, which drops its
-    /// twine and wakes a sleeping spider (see BlockEntitySilkHammock). Felling the tree it hangs on does this too.
+    /// A neighbour changed. If it was our support and it is gone, the hammock breaks with no player, which gives its
+    /// drops and wakes a sleeping spider (see BlockEntitySilkHammock). Felling the tree it hangs on does this too.
     /// Only the server decides; the client gets the change from it.
     /// </summary>
     public override void OnNeighbourBlockChange(IWorldAccessor world, BlockPos pos, BlockPos neibpos)
